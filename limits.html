@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>搜索引擎的局限性｜搜索引擎</title>
+<link rel="stylesheet" href="theme.css">
+<canvas id="sky" aria-hidden="true"></canvas><div id="readProgress" aria-hidden="true"></div><header><a href="index.html">个人研究手记</a><button id="motion" type="button">暂停动效</button></header><main><h1 style="font-size:clamp(26px,5vw,42px)">搜索引擎的局限性</h1><nav aria-label="专题目录"><a href="index.html">首页</a><a href="crawl.html"><span class="nav-long">工作原理和蜘蛛程序</span><span class="nav-short">蜘蛛原理</span></a><a href="rank.html"><span class="nav-long">搜索结果的排序</span><span class="nav-short">结果排序</span></a><a href="limits.html" aria-current="page"><span class="nav-long">搜索引擎的局限性</span><span class="nav-short">局限性</span></a><a href="#resources">学习资料</a></nav>
+<section id="limits">
+
+<h3>为什么有些网页会漏掉？</h3><p><strong>缺少发现网页的线索。</strong>假设图书馆新建了一份公告，却没有在主页上放链接，网站地图里也没有它。公告就像大网上一个缺少来线的结点。即使知道网址的人可以直接打开，爬虫也可能还没发现它。</p><h3>登录门槛：深网里的校园通知</h3><p>需要有效账号才能阅读的内容，是深网的一类。例如，校内系统可能公开登录入口，却只向已登录且有权限的学生展示临时闭馆通知。普通公共搜索爬虫没有学生的访问权限，即使发现通知的网址，也读不到受保护的正文。反复回访这个网址，仍然要经过同一道登录门槛。</p>
+<fieldset id="loginDemo"><legend>同一个网址，两种访问结果</legend>
+<svg class="gate-map" viewBox="0 0 480 125" role="img" aria-label="校园首页通过链接通向登录页，登录门后是校内通知">
+<path d="M48 68H427" fill="none" stroke="#8cb2da" stroke-width="4" stroke-dasharray="6 5"/>
+<g fill="#dceaff" stroke="#426da3" stroke-width="2"><circle cx="48" cy="68" r="10"/><rect x="403" y="47" width="34" height="41" rx="4"/></g>
+<path d="M411 59h17m-17 8h17m-17 8h11" stroke="#4975a2" stroke-width="2"/>
+<g id="gateDoor"><path d="M238 42v46" stroke="currentColor" stroke-width="6"/><rect x="225" y="47" width="26" height="23" rx="4" fill="currentColor"/><path d="M231 47v-5a7 7 0 0114 0v5" fill="none" stroke="currentColor" stroke-width="3"/></g>
+<g fill="#254b72" font-size="16" text-anchor="middle"><text x="48" y="115">校园首页</text><text x="238" y="115">登录页</text><text x="420" y="115">校内通知</text></g>
+<g id="gateActor"><text id="gateIcon" x="0" y="65" text-anchor="middle" font-size="32">🕷️</text></g></svg>
+<label>模拟访问身份 <select id="gateRole"><option value="public">公共搜索爬虫</option><option value="student">已登录且有权限的学生</option></select></label> <button type="button" id="gateReplay">重播当前访问</button>
+<p id="gateResult" role="status"></p>
+<article id="gateNotice" hidden><small>图书馆 · 模拟校内通知</small><h3>本周六临时闭馆</h3><p>因阅览室设备检修，本周六 14:00 起闭馆。请同学们提前安排借阅，当天上午仍按原时间开放。</p></article>
+</fieldset><p><strong>更新需要时间。</strong>即使旧公告已被收录，今天修改的开放时间也要等重新抓取和更新索引后才可能显示出来。查询当天安排时，可以打开图书馆原公告核对日期。</p>
+<h3>同一个意思可以有不同说法</h3>
+<p>回到实验，单独搜索“星期天”。虽然周末开放公告回答了这个问题，精确匹配仍会漏掉它，因为词表只记录了“周末”。同义词扩展或语义检索有助于找回这类资料，但也可能扩大到与意图不符的内容。</p>
+<h3>排在前面也需要核实</h3>
+<p>实验中的来源加分只能说明发布者与事项的关系。即使是馆方公告，也可能已经过期。两份时间互相矛盾的公告完全可能获得同分。实际使用时，还需要查看发布单位、生效日期和后续更正。</p>
+<article><h3>搜得到教务系统，为什么搜不到自己的考试座位？</h3><p>搜索“学校全名＋教务系统”可能找到公开入口。登录后，同一个入口会按账号显示个人考试安排。对爬虫而言，没有会话和权限就拿不到座位数据；对学生而言，账号验证通过，系统才返回相应记录。上方动画里角色通过门之后才出现正文，演示的就是这一步。实际查询时，从学校官网进入教务系统，再查看个人考试安排。<a href="https://developers.google.com/search/docs/crawling-indexing/control-what-you-share?hl=zh-cn">查看受保护内容与搜索收录说明</a></p></article>
+<article><h3>两个人搜“附近的打印店”，为什么列表不同？</h3><p>“附近”需要一个参照位置。一个人在学校，另一个人在火车站，同一串字对应的合理答案就不同。可以把查询改为“城市名＋校区名＋打印店”，对照两次结果里的地址。同一家店在列表里出现，也未必说明它此刻营业，还要核对营业时间。<a href="https://www.google.com/search/howsearchworks/how-search-works/ranking-results/">查看位置与搜索上下文说明</a></p></article></section><footer id="resources"><a href="index.html">返回欢迎页</a>　<b>学习资料</b><p><a href="https://developers.google.com/search/docs/fundamentals/how-search-works?hl=zh-cn">Google 搜索中心 · 搜索的工作原理</a><br><a href="https://web.stanford.edu/class/cs124/lec/ir-2.pdf">斯坦福大学 · 信息检索与排序讲义</a></p></footer></main>
+<script src="chapter.js"></script><script>const gateRole=document.getElementById("gateRole");
+const gateActor=document.getElementById("gateActor");
+const gateDoor=document.getElementById("gateDoor");
+const gateResult=document.getElementById("gateResult");
+const gateNotice=document.getElementById("gateNotice");
+let gateTrip=0;
+let gateMotion;
+async function visitGate(){
+ const trip=++gateTrip;
+ gateMotion?.cancel();
+ const student=gateRole.value==="student";
+ const moving=!paused&&!motionQuery.matches;
+ const start=student?207:48;
+ const position=x=>"translateX("+x+"px)";
+ gateActor.style.transform=position(start);
+ document.getElementById("gateIcon").textContent=student?"🧑‍🎓":"🕷️";
+ gateDoor.classList.remove("open");
+ gateNotice.hidden=true;
+ gateResult.textContent=student?"登录页正在核对学生的校内访问权限。":"小蜘蛛发现通知链接，正在前往登录页。";
+ async function move(from,to,duration){
+  if(moving){
+   gateMotion=gateActor.animate([{transform:position(from)},{transform:position(to)}],{duration,easing:"ease-in-out"});
+   try{await gateMotion.finished}catch{return false}
+  }
+  if(trip!==gateTrip)return false;
+  gateActor.style.transform=position(to);
+  return true;
+ }
+ if(!await move(start,213,student?450:1250))return;
+ if(!student){
+  gateResult.textContent="停在登录页：小蜘蛛没有校内访问权限，读不到通知正文。切换为已登录的学生，再看一次。";
+  return;
+ }
+ gateDoor.classList.add("open");
+ gateResult.textContent="权限核对通过，学生进入校内通知页。";
+ if(!await move(213,420,950))return;
+ gateNotice.hidden=false;
+ gateResult.textContent="学生已读到通知正文。公共爬虫仍只能读取登录入口。";
+ if(moving)gateNotice.animate([{opacity:0},{opacity:1}],{duration:350});
+}
+gateRole.onchange=visitGate;
+document.getElementById("gateReplay").onclick=visitGate;
+const gateObserver=new IntersectionObserver(entries=>{
+ if(entries.some(entry=>entry.isIntersecting)){visitGate();gateObserver.disconnect()}
+},{threshold:.25});
+gateObserver.observe(document.getElementById("loginDemo"));
+motion.addEventListener("click",()=>{visitGate()});
+motionQuery.addEventListener("change",()=>{visitGate()});</script></html>
