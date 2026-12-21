@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>搜索引擎｜个人研究手记</title>
+<link rel="stylesheet" href="theme.css">
+<canvas id="sky" aria-hidden="true"></canvas><div id="readProgress" aria-hidden="true"></div><header><a href="#welcome">个人研究手记</a><button id="motion" type="button">暂停动效</button></header><main><div id="welcome" class="hero"><small>人工智能课程期末大作业 · 第 35 题</small><h1>搜索引擎怎样找到<br>我需要的那一页？</h1><p>假设我要查周末图书馆几点开门。借阅指南也写着“图书馆”，系统该把哪篇放在前面？我用四条模拟校园资料研究这个问题。</p>
+<p id="welcomeText">欢迎来到我的期末大作业展示。让我们沿着一条链接，看看一条校园公告怎样成为一条搜索结果。</p><div class="chapter-entries" aria-label="选择学习板块"><a href="crawl.html"><strong>工作原理和蜘蛛程序</strong><small>跟随蜘蛛发现网页，亲手建立倒排索引。</small></a><a href="rank.html"><strong>搜索结果的排序</strong><small>调整点击量与来源权威性，观察排名变化。</small></a><a href="limits.html"><strong>搜索引擎的局限性</strong><small>看看登录门槛与内容更新怎样影响搜索。</small></a></div><div class="guide"><button id="spider" aria-label="与蜘蛛向导互动"><span class="model" aria-hidden="true"><i></i><i></i><i></i><i></i><em>••</em></span></button><small id="hint" role="status">点一下蜘蛛向导，跟它一起探索校园网页。</small></div></div></main><script>
+const pages={"#crawl":"crawl.html","#rank":"rank.html","#limits":"limits.html","#resources":"crawl.html#resources"};function followOldChapter(){if(Object.hasOwn(pages,location.hash))location.replace(pages[location.hash])}
+followOldChapter();addEventListener("hashchange",followOldChapter);
+const motionQuery=matchMedia("(prefers-reduced-motion: reduce)");
+let paused=motionQuery.matches;
+const canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
+let frame=0,tick=0;
+const stars=Array.from({length:64},()=>[Math.random(),Math.random(),Math.random()]);
+function paint(){
+ const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ const points=stars.map(([x,y,z])=>[(x*w+tick*(.12+z*.25))%w,((y*h-scrollY*z*.09+Math.sin(tick*.008+x*8)*14)%h+h)%h]);
+ points.forEach(([x,y],i)=>{
+  ctx.fillStyle="#5486bd";ctx.fillRect(x,y,2,2);
+  for(let j=0;j<i;j++){const [u,v]=points[j];if(Math.hypot(x-u,y-v)<95){ctx.strokeStyle="#639bd366";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}}
+ });
+ if(!paused){tick++;frame=requestAnimationFrame(paint)}
+}
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;cancelAnimationFrame(frame);paint()}
+const message=welcomeText.textContent;
+let typing=0;
+function setMotion(){
+ document.body.classList.toggle("paused",paused);motion.textContent=paused?"开启动效":"暂停动效";
+ if(paused){clearInterval(typing);welcomeText.textContent=message}
+ resize();
+}
+motion.onclick=()=>{paused=!paused;setMotion()};
+motionQuery.onchange=e=>{paused=e.matches;setMotion()};
+setMotion();addEventListener("resize",resize);
+if(!paused){let n=0;typing=setInterval(()=>{welcomeText.textContent=message.slice(0,++n);if(n>=message.length)clearInterval(typing)},48)}
+const steps=["发现学校首页，准备读取链接。","找到图书馆主页，把网址加入队列。","抓取开放公告，把内容交给索引系统。"];
+let step=0;
+spider.onclick=()=>{hint.textContent=steps[step++%steps.length];spider.classList.remove("wave");void spider.offsetWidth;spider.classList.add("wave")};
+document.addEventListener("pointermove",e=>{
+ if(paused||e.pointerType!=="mouse")return;
+ canvas.style.setProperty("--px",100*e.clientX/innerWidth+"%");canvas.style.setProperty("--py",100*e.clientY/innerHeight+"%");
+ const card=e.target.closest("article,.guide button");
+ if(card){const box=card.getBoundingClientRect(),angle=8*((e.clientX-box.left)/box.width-.5);card.style.transform="perspective(600px) rotateY("+angle+"deg)";card.style.setProperty("--turn",angle*4+"deg");card.onpointerleave=()=>{card.style.transform="";card.style.removeProperty("--turn")}}
+});
+</script></html>
