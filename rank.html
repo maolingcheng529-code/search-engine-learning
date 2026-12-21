@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>搜索结果的排序｜搜索引擎</title>
+<link rel="stylesheet" href="theme.css">
+<canvas id="sky" aria-hidden="true"></canvas><div id="readProgress" aria-hidden="true"></div><header><a href="index.html">个人研究手记</a><button id="motion" type="button">暂停动效</button></header><main><h1 style="font-size:clamp(26px,5vw,42px)">搜索结果的排序</h1><nav aria-label="专题目录"><a href="index.html">首页</a><a href="crawl.html"><span class="nav-long">工作原理和蜘蛛程序</span><span class="nav-short">蜘蛛原理</span></a><a href="rank.html" aria-current="page"><span class="nav-long">搜索结果的排序</span><span class="nav-short">结果排序</span></a><a href="limits.html"><span class="nav-long">搜索引擎的局限性</span><span class="nav-short">局限性</span></a><a href="#resources">学习资料</a></nav>
+<section id="rank">
+
+<p>查“图书馆周末几点开门”时，一篇借阅攻略可能有很多人点开，图书馆刚发布的开放公告却只有几十次点击。要把哪篇放在前面，先要看每条线索能说明什么。</p>
+<p><strong>相关性</strong>看页面是否回答这个问题。“图书馆”和“周末”同时出现，比只出现“图书馆”更能提示页面可能谈到周末安排。</p>
+<p><strong>点击量</strong>记录结果被点开的次数，可以反映关注度，也受展示位置、上线时间和标题影响。排在前面的旧攻略更容易被看见，累积点击也更多。单看总点击量，很难判断读者有没有找到答案。</p>
+<p><strong>权威性</strong>要结合问题判断。开放时间由图书馆制定，馆方公告是这条信息的一手来源；同学整理的借阅攻略即使很受欢迎，也可能沿用旧时间。判断时可以查看发布单位、原始出处和更新日期。</p>
+<div id="two-searches" class="study-card"><h3>同一句话，两种搜法</h3>
+<blockquote>周日图书馆开门吗？</blockquote><p>用同一问题搜索下方实验的四篇资料。依次点击四个环节，对照原句匹配和按意图检索的结果。</p>
+<div id="stages" role="group" aria-label="检索环节"><button type="button">理解问题</button><button type="button">召回</button><button type="button">排序</button><button type="button">评价</button></div>
+<div id="exampleOptions" hidden><label>候选结果排序 <select id="exampleOrder"><option value="click">按模拟点击量</option><option value="mix">按综合分</option></select></label> <label id="cutoffLabel">评价范围 <select id="cutoff"><option value="3">全部三条</option><option value="1">只看第一条</option></select></label></div>
+<div class="compare-search" aria-live="polite"><article><h4>原句直接匹配</h4><p id="literalPath"></p></article><article><h4>理解问题后检索</h4><p id="intentPath"></p></article></div>
+<p id="stageNote"></p><button id="nextStage" type="button">下一步：召回</button></div><h3>同一组结果，换个排法</h3>
+<p>用“图书馆”检索，先按点击量排列，再切换到综合排序。所有数字均为教学模拟。综合分按每个命中词 4 分、每 1000 次点击 1 分（最多 1 分）、负责该事项的单位直接发布加 2 分计算。这些权重专为比较设计。</p>
+<form id="form" data-lookup="true"><label for="query">查询词　</label><input id="query" value="图书馆"><button>检索</button><p><label for="mode">排序依据　</label><select id="mode" style="font:inherit"><option value="click">模拟点击量</option><option value="mix" selected>综合排序</option><option value="match">关键词匹配</option></select></p></form><fieldset id="rankLab"><legend>调整网页，观察排名</legend>
+<p>先把开放公告的来源改成“转述整理”，观察它是否降到第二名。再把它的点击量拖到 900 以上，看看它何时回到第一名。</p>
+<label>实验网页 <select id="labDoc"></select></label>
+<label>模拟点击量 <output id="labNumber" for="labClicks"></output><input id="labClicks" type="range" min="0" max="1500" step="10"></label>
+<label>来源权威性 <select id="labSource"><option value="direct">主管单位直接发布（加 2 分）</option><option value="summary">转述整理（加 0 分）</option></select></label>
+<button type="button" id="labReset">还原实验</button>
+</fieldset><div id="trace" class="study-card"></div><p id="count" role="status"></p><div id="results" aria-live="polite"></div><details><summary>查看全部资料与索引词</summary><div id="corpus"></div></details>
+<p>初始设置下，借阅指南有 900 次点击，开放公告只有 80 次。搜“图书馆”时，它们各命中一个词；按点击量排，指南在前。切换到综合排序，馆方公告得到来源加分，以 6.08 分超过指南的 4.90 分。再加上“周末”，观察哪篇又多得到 4 分。</p><article><h3>搜博物馆预约，为什么游客攻略可能排在馆方公告前面？</h3><p>可以分别搜索“故宫怎么玩”和“故宫博物院 参观预约 官方”。前者适合找路线、排队经验和游记；后者要解决的是从哪个入口预约。对行程体验，游客可以提供一手观察；对预约规则，制定规则的馆方才是一手来源。权威性要和你问的问题放在一起判断。</p><p>课堂上可以记录两次查询前三条自然结果的标题、发布者，以及它能否直接回答问题，再对照排序滑块。真实搜索会综合意图、相关性、来源和上下文；仅凭某篇攻略排第一，无法推断它的点击量，也不能倒推出本实验中的权重。<a href="https://www.google.com/search/howsearchworks/how-search-works/ranking-results/">查看 Google 的排序说明</a></p></article></section><footer id="resources"><a href="index.html">返回欢迎页</a>　<b>学习资料</b><p><a href="https://developers.google.com/search/docs/fundamentals/how-search-works?hl=zh-cn">Google 搜索中心 · 搜索的工作原理</a><br><a href="https://web.stanford.edu/class/cs124/lec/ir-2.pdf">斯坦福大学 · 信息检索与排序讲义</a></p></footer></main>
+<script src="chapter.js"></script><script>const docs=[
+ ['A','图书馆借阅指南','普通图书可借阅三十天。','图书馆 借阅 图书'],
+ ['B','图书馆周末开放公告','周末阅览室开放时间为 9:00 至 17:00。','图书馆 周末 开放'],
+ ['C','食堂周末供餐安排','周末午餐在一楼供应。','食堂 周末 午餐'],
+ ['D','校车时刻表','工作日首班校车于 7:30 发车。','校车 工作日 发车']
+];
+const signals = {
+ A: [900, "学生读书社", false], B: [80, "图书馆", true],
+ C: [350, "学校餐饮中心", true], D: [120, "学生出行社", false]
+};
+const initialSignals=JSON.parse(JSON.stringify(signals));
+for(const doc of docs)labDoc.add(new Option(doc[1],doc[0]));
+labDoc.value="B";
+function showControls(){
+ const [clicks,,direct]=signals[labDoc.value];
+ labClicks.value=clicks;
+ labNumber.textContent=clicks+" 次";
+ labSource.value=direct?"direct":"summary";
+}
+labDoc.onchange=showControls;
+labClicks.oninput=()=>{
+ signals[labDoc.value][0]=Number(labClicks.value);
+ showControls();search();renderExample();
+};
+labSource.onchange=()=>{
+ const id=labDoc.value;
+ const direct=labSource.value==="direct";
+ const original=initialSignals[id];
+ signals[id][1]=direct===original[2]?original[1]:(direct?"主管单位（模拟）":"资料整理者（模拟）");
+ signals[id][2]=direct;renderExample();
+ search();
+};
+labReset.onclick=()=>{
+ Object.assign(signals,JSON.parse(JSON.stringify(initialSignals)));
+ labDoc.value="B";query.value="图书馆";mode.value="mix";
+ showControls();search();renderExample();
+};
+showControls();
+const mode = document.getElementById("mode");
+const index=new Map();
+for(const doc of docs){
+ for(const word of doc[3].split(' ')){
+  if(!index.has(word))index.set(word,[]);
+  index.get(word).push(doc);
+ }
+ const p=document.createElement('p');p.textContent=doc.join(' · ');corpus.append(p);
+}
+function motionQuerySafe(){return matchMedia("(prefers-reduced-motion: reduce)").matches} 
+function search(){
+ const terms=[...new Set(query.value.trim().split(/\s+/).filter(Boolean))];
+ const trace=document.getElementById("trace");
+ trace.textContent=terms.length?"查索引："+terms.map(t=>t+" → "+((index.get(t)||[]).map(doc=>doc[0]).join("、")||"无匹配")).join("；")+"。合并命中名单，再按所选规则排序。":"请输入索引词，多个词用空格分开。";
+ const hits=new Map();
+ for(const word of new Set(query.value.trim().split(/\s+/))){
+  for(const doc of index.get(word)||[]){
+   if(!hits.has(doc))hits.set(doc,[]);
+   hits.get(doc).push(word);
+  }
+ }
+ const previous=new Map(Array.from(results.querySelectorAll("article"),(el,i)=>[el.dataset.doc,{top:el.getBoundingClientRect().top,rank:i+1}]));
+ document.getElementById("rankLab").hidden=mode.value!=="mix";
+ results.replaceChildren(); document.getElementById("count").textContent="找到 "+hits.size+" 条校园资料";
+ const ranked = Array.from(hits, ([doc, words]) => {
+  const [clicks, source, direct] = signals[doc[0]];
+  let value = words.length;
+  if (mode.value === "click") value = clicks;
+  if (mode.value === "mix") value = words.length * 4 + Math.min(clicks / 1000, 1) + (direct ? 2 : 0);
+  return {doc, words, value, clicks, source, direct};
+ });
+ ranked.sort((a,b) => b.value - a.value || a.doc[0].localeCompare(b.doc[0]));
+ for(const {doc, words, value, clicks, source, direct} of ranked){
+  const row=document.createElement('article');row.dataset.doc=doc[0];const position=results.children.length+1;const old=previous.get(doc[0]);
+  const title=document.createElement('b');title.textContent='第 '+position+' 名 · '+doc[1]+(old && old.rank!==position?'（原第 '+old.rank+' 名）':'');
+  const info=document.createElement('div');info.textContent=doc[2];
+  const score=document.createElement('small');score.textContent='命中 '+words.join('、')+' ｜ '+clicks+' 次点击 ｜ '+source+(direct?'（一手来源）':'（整理）')+(mode.value==='mix'?' ｜ 综合分 '+value.toFixed(2):'');
+  const bar=document.createElement("div");bar.className="bar";bar.style.width=(100*value/(ranked[0].value||1))+"%";bar.setAttribute("aria-hidden","true");
+  const metric=document.createElement("strong");
+  const unit=mode.value==="click"?" 次点击":mode.value==="match"?" 个匹配词":" 分";
+  const digits=mode.value==="mix"?2:0;
+  metric.style.display="block";
+  metric.setAttribute("aria-hidden","true");
+  row.append(title,info,score,bar,metric);results.append(row);
+  if(old&&!motionQuerySafe()&&!document.body.classList.contains("paused")){
+   const distance=old.top-row.getBoundingClientRect().top;
+   if(Math.abs(distance)>2)row.animate([{transform:"translateY("+distance+"px)"},{transform:"translateY(0)"}],{duration:420,easing:"ease-out"});
+  }
+  const started=performance.now();
+  function updateMetric(now){
+   if(!metric.isConnected)return;
+   const still=motionQuerySafe() || document.body.classList.contains("paused");
+   const progress=still?1:Math.min(1,(now-started)/520);
+   metric.textContent=(value*progress).toFixed(digits)+unit;
+   if(progress<1)requestAnimationFrame(updateMetric);
+  }
+  requestAnimationFrame(updateMetric);
+ }
+ if(!hits.size)results.textContent='没有匹配结果。可展开资料查看索引词。';
+}
+query.oninput=search;mode.onchange=search;form.onsubmit=e=>{e.preventDefault();search()};search();
+let stage=0;
+const stageButtons=[...document.querySelectorAll("#stages button")];
+function renderExample(){
+ const question="周日图书馆开门吗";
+ const terms=["图书馆","周末","开放"];
+ const found=new Map();
+ for(const term of terms){
+  for(const doc of index.get(term)||[]){
+   found.set(doc,(found.get(doc)||0)+1);
+  }
+ }
+ const list=Array.from(found,([doc,matches])=>{
+  const [clicks,,direct]=signals[doc[0]];
+  const score=exampleOrder.value==="click"?clicks:matches*4+Math.min(clicks/1000,1)+(direct?2:0);
+  return {doc,score};
+ }).sort((a,b)=>b.score-a.score||a.doc[0].localeCompare(b.doc[0]));
+ const subset=list.slice(0,Number(cutoff.value));
+ const relevant=subset.filter(item=>item.doc[0]==="B").length;
+ const first=list[0].doc[0]==="B";
+ const ordered=list.map((item,i)=>(i+1)+". "+item.doc[0]+" "+item.doc[1]+" · "+(exampleOrder.value==="click"?item.score+" 次点击":item.score.toFixed(2)+" 分")).join("\n");
+ const left=[
+ "去掉问号，将整句当成一个索引词。词表里有“图书馆”，但没有“周日图书馆开门吗”这个词条。",
+ "查整句对应的文档名单：空。召回 "+(index.get(question)||[]).length+" 篇。",
+ "候选名单为空，无论怎样调节排序规则，都没有网页可以排到第一。",
+ "返回 0 篇，找回的相关文档为 0/1，查全率 0%。查准率的分母为零，这里记为“无结果”。"
+ ];
+ const right=[
+ "对象：图书馆。时间：周日。意图：查询当天是否开放。示例规则把“周日”扩展为“周末”，把“开门”映射为“开放”，“吗”表示疑问。",
+ terms.map(t=>t+" → "+index.get(t).map(d=>d[0]).join("、")).join("\n")+"\n合并并去重得到 A、B、C。食堂也讲“周末”，所以 C 进入候选。",
+ ordered,
+ ordered+"\n\n查准率："+relevant+"/"+subset.length+"（所看结果中有多少相关）\n查全率："+relevant+"/1（唯一相关的公告是否找回）\n首条是否回答问题："+(first?"是":"否")
+ ];
+ const notes=[
+ "这里把语言理解写成可观察的规则。“周末”也包括周六，扩展只能找到线索，还要检查公告究竟适用于哪一天。",
+ "召回决定哪些网页有资格参与排名。校车时刻表 D 没命中任何词，调高它的点击量也无法让它进入这次查询。",
+ "切换排序规则，观察同一组候选怎样换位。综合分沿用下方实验的权重，并使用当前模拟点击量与来源设置。",
+ "评价标准：只有 B 能回答这个问题。公告写明周末阅览室 9:00 至 17:00 开放。在默认数据下，切换排序会改变首条是否相关；看全部三条时，查准率仍为 1/3，查全率仍为 1/1。再切换为只看第一条，比较评价范围的影响。"
+ ];
+ literalPath.textContent=left[stage];intentPath.textContent=right[stage];stageNote.textContent=notes[stage];
+ exampleOptions.hidden=stage<2;cutoffLabel.hidden=stage!==3;
+ stageButtons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===stage)));
+ nextStage.textContent=stage===3?"重新演示":"下一步："+stageButtons[stage+1].textContent;
+}
+stageButtons.forEach((b,i)=>b.onclick=()=>{stage=i;renderExample()});
+nextStage.onclick=()=>{stage=(stage+1)%4;renderExample()};
+exampleOrder.onchange=cutoff.onchange=renderExample;
+renderExample();</script></html>
